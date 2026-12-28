@@ -52,6 +52,7 @@ export function Admin() {
   const [colors, setColors] = useState<ProductColor[]>([{ name: 'Black', hex: '#111111' }]);
   const [files, setFiles] = useState<File[]>([]);
   const [fileColorMap, setFileColorMap] = useState<(number | null)[]>([]);
+  const [replaceImages, setReplaceImages] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -145,6 +146,7 @@ export function Admin() {
     setColors([{ name: 'Black', hex: '#111111' }]);
     setFiles([]);
     setFileColorMap([]);
+    setReplaceImages(false);
     setTab('add');
   };
 
@@ -170,6 +172,7 @@ export function Admin() {
     );
     setFiles([]);
     setFileColorMap([]);
+    setReplaceImages(false);
     setMsg('');
     setErr('');
     setTab('add');
@@ -195,6 +198,7 @@ export function Admin() {
       fd.append('sizes', JSON.stringify(form.sizes));
       fd.append('colors', JSON.stringify(colors.filter((c) => c.name.trim())));
       fd.append('imageColorIndexes', JSON.stringify(fileColorMap));
+      fd.append('replaceImages', String(replaceImages));
       files.forEach((f) => fd.append('images', f));
 
       if (editingProductId !== null) {
@@ -221,6 +225,7 @@ export function Admin() {
       setColors([{ name: 'Black', hex: '#111111' }]);
       setFiles([]);
       setFileColorMap([]);
+      setReplaceImages(false);
       setTab('products');
       loadProducts();
       loadStats();
@@ -482,7 +487,7 @@ export function Admin() {
               <label className="text-xs font-medium block mb-2">Images (assign to color if needed)</label>
               <label className="flex flex-col items-center justify-center border-2 border-dashed border-[#E5E7EB] p-8 cursor-pointer hover:border-[#111111] transition-colors">
                 <Upload size={24} className="text-[#6B7280] mb-2" />
-                <span className="text-sm text-[#6B7280]">Click or drop images (jpg, png, webp)</span>
+                <span className="text-sm text-[#6B7280]">Click or drop images (jpg, png, webp); they’ll be optimized to WebP</span>
                 <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileChange} />
               </label>
               {files.length > 0 && (
@@ -510,8 +515,21 @@ export function Admin() {
               )}
             </div>
 
-            {editingProductId !== null && (
-              <p className="text-xs text-[#6B7280]">Existing product photos are kept. Any new photos you upload will be added.</p>
+            {editingProductId !== null && files.length > 0 && (
+              <div className="space-y-1">
+                <label className="flex items-start gap-2 text-xs text-[#6B7280]">
+                  <input
+                    type="checkbox"
+                    checked={replaceImages}
+                    onChange={(e) => setReplaceImages(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>Replace existing photos with the selected files (use this to restore missing images).</span>
+                </label>
+                {!replaceImages && (
+                  <p className="ml-5 text-xs text-[#6B7280]">Leave unchecked to keep existing photos and add these.</p>
+                )}
+              </div>
             )}
             <button type="submit" disabled={submitting} className="w-full bg-[#111111] text-white py-3.5 text-sm font-medium hover:bg-[#C2410C] disabled:opacity-60">
               {submitting ? 'Saving…' : editingProductId !== null ? 'Save changes' : 'Create product'}

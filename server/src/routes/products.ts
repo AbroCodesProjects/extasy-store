@@ -6,6 +6,7 @@ import slugify from 'slugify';
 import { z } from 'zod';
 import { query } from '../config/db.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
+import { productImageUrl, storeProductImages } from '../lib/productMedia.js';
 
 const router = Router();
 
@@ -50,7 +51,7 @@ async function getFullProduct(id: number) {
       hex: c.hex,
       images: images.filter((img: any) => img.color_id === c.id).map((img: any) => ({
         id: img.id,
-        url: img.url.startsWith('http') ? img.url : `/uploads/products/${path.basename(img.url)}`,
+        url: productImageUrl(img.url),
         alt: img.alt_text,
         isPrimary: !!img.is_primary,
       })),
@@ -60,7 +61,7 @@ async function getFullProduct(id: number) {
       .filter((img: any) => !img.color_id)
       .map((img: any) => ({
         id: img.id,
-        url: img.url.startsWith('http') ? img.url : `/uploads/products/${path.basename(img.url)}`,
+        url: productImageUrl(img.url),
         alt: img.alt_text,
         isPrimary: !!img.is_primary,
       })),
@@ -101,7 +102,7 @@ router.get('/', async (req, res) => {
         return {
           ...p,
           price: Number(p.price),
-          images: imgs.map((i) => (i.url.startsWith('http') ? i.url : `/uploads/products/${path.basename(i.url)}`)),
+          images: imgs.map((i) => productImageUrl(i.url)),
           colors,
         };
       })
@@ -182,13 +183,12 @@ router.post('/', authenticate, requireAdmin, upload.array('images', 12), async (
 
     // images: files uploaded + optional colorIndex mapping via body.imageColorIndexes (JSON array matching file order)
     const files = (req.files as Express.Multer.File[]) || [];
+    const imageUrls = await storeProductImages(files);
     let colorIndexes: (number | null)[] = [];
     if (body.imageColorIndexes) {
       colorIndexes = typeof body.imageColorIndexes === 'string' ? JSON.parse(body.imageColorIndexes) : body.imageColorIndexes;
     }
     for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const rel = file.filename;
       const colorIdx = colorIndexes[i] ?? null;
       const colorId = colorIdx !== null && colorIds[colorIdx] ? colorIds[colorIdx] : null;
       await query(
@@ -196,7 +196,7 @@ router.post('/', authenticate, requireAdmin, upload.array('images', 12), async (
         {
           pid: productId,
           cid: colorId,
-          url: rel,
+          url: imageUrls[i],
           sort: i,
           primary: i === 0,
         }
@@ -230,6 +230,11 @@ router.put('/:id', authenticate, requireAdmin, upload.array('images', 12), async
     const colorIndexes = body.imageColorIndexes
       ? (typeof body.imageColorIndexes === 'string' ? JSON.parse(body.imageColorIndexes) : body.imageColorIndexes)
       : [];
+    const replaceImages = body.replaceImages === 'true' || body.replaceImages === true;
+    if (replaceImages && files.length === 0) {
+      return res.status(400).json({ error: 'Select at least one image to replace the existing photos' });
+    }
+    const imageUrls = await storeProductImages(files);
 
     await query(
       `UPDATE products SET
@@ -323,13 +328,22 @@ router.put('/:id', authenticate, requireAdmin, upload.array('images', 12), async
       }
     }
 
-    // optional new images
+    if (replaceImages) {
+      await query('DELETE FROM product_images WHERE product_id = :id', { id });
+    }
+
     for (let i = 0; i < files.length; i++) {
       const colorIndex = colorIndexes[i] ?? null;
       const colorId = colorIndex !== null && colorIds?.[colorIndex] ? colorIds[colorIndex] : null;
       await query(
-        'INSERT INTO product_images (product_id, color_id, url, sort_order, is_primary) VALUES (:pid, :colorId, :url, :sort, 0)',
-        { pid: id, colorId, url: files[i].filename, sort: 100 + i }
+        'INSERT INTO product_images (product_id, color_id, url, sort_order, is_primary) VALUES (:pid, :colorId, :url, :sort, :primary)',
+        {
+          pid: id,
+          colorId,
+          url: imageUrls[i],
+          sort: replaceImages ? i : 100 + i,
+          primary: replaceImages && i === 0,
+        }
       );
     }
 

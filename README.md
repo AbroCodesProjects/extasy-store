@@ -64,7 +64,8 @@ Deploy the frontend and API as separate services if your host supports both:
 - **Frontend:** run `npm ci` and `npm run build` from the repository root, then serve `dist`. Set `VITE_API_URL` to the public API URL ending in `/api`.
 - **API:** set the working directory to `server`, run `npm ci`, `npm run build`, then `npm start`. Configure the database, JWT, Bachs, `CLIENT_URL`, and `FRONTEND_URL` values from `server/.env.example` in the host's secret/environment settings.
 - Set the Bachs webhook to `https://YOUR_API_DOMAIN/api/orders/webhook/bachs`.
-- Product uploads need persistent storage; configure `UPLOAD_DIR` to a persistent volume or external storage supported by your host.
+- Product uploads can use a separate VPS media host over SFTP. See [server/vps-media/README.md](./server/vps-media/README.md) for setup; set the `MEDIA_SFTP_*` variables and `MEDIA_PUBLIC_URL` on the API service.
+- The admin can replace existing product images when repairing moved or missing image files.
 
 ### 6. Go live checklist
 - [ ] Add products via `/admin` (prices in ₦)
