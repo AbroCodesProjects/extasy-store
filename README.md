@@ -88,3 +88,4 @@ Never trust the browser alone — confirmation always comes from Bachs → your 
 
 ## Admin
 `/admin` → Overview (revenue in ₦), Products, Add product (multi-color images), Orders, Users, Payments.
+https://huggingface.co/warmshao/FasterLivePortrait-windows/resolve/main/FasterLivePortrait-windows-20241228.zip
