@@ -89,3 +89,20 @@ Never trust the browser alone — confirmation always comes from Bachs → your 
 ## Admin
 `/admin` → Overview (revenue in ₦), Products, Add product (multi-color images), Orders, Users, Payments.
 https://huggingface.co/warmshao/FasterLivePortrait-windows/resolve/main/FasterLivePortrait-windows-20241228.zip
+
+{
+  "assets": [
+    {
+      "id": "27e21ad8-7355-4374-9f26-bd823614cd12",
+      "thumbnail": "https://tgqyfdczovfscxzayalv.supabase.co/storage/v1/object/sign/reference-images/ed94b798-582e-46a5-891f-6b532cc5881e/1798552524621-ad346235aff9-0df74e93.jpg?token=eyJraWQiOiI0ZGZlNTc2Yi1iYmM3LTQ0N2QtOGVhMC0zMWRkOWI5NmJlMTIiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJyZWZlcmVuY2UtaW1hZ2VzL2VkOTRiNzk4LTU4MmUtNDZhNS04OTFmLTZiNTMyY2M1ODgxZS8xNzk4NTUyNTI0NjIxLWFkMzQ2MjM1YWZmOS0wZGY3NGU5My5qcGciLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk4NTUyNTU0LCJleHAiOjE3OTg1NTYxNTR9.WmYn5RjQ62E94AnS4GkIY_uWoA8C2hpmFyftmAGWDSs",
+      "label": "dashboard-reference.jpg",
+      "type": "uploaded",
+      "assetRef": {
+        "type": "upload",
+        "uploadId": "27e21ad8-7355-4374-9f26-bd823614cd12"
+      },
+      "projectId": "6b555369-1d97-402d-bcd5-1328865f1a38",
+      "createdAt": "2026-12-29T13:55:24.786445+00:00"
+    }
+  ]
+}
